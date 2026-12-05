@@ -9,8 +9,7 @@ using namespace std;
 
 class Engine
 {
-
-public:
+private:
     struct WorldBounds
     {
         float left;
@@ -21,10 +20,11 @@ public:
 
     vector<particle> particles;
 
-    gravity g;
-
     vector<unique_ptr<constraint>> constraints;
 
+    vector<unique_ptr<force>> forces;
+
+public:
     void
     setBounds(float x, float y);
 
@@ -41,4 +41,8 @@ public:
     void addConstraint(unique_ptr<constraint> c);
 
     void applyConstraint();
+
+    void applyforce();
+
+    void addForce(unique_ptr<force> f);
 };

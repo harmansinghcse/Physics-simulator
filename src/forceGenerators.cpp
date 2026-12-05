@@ -3,7 +3,9 @@
 #include "forceGenerators.h"
 #include <cmath>
 
-vec gravity::calculateForce(particle p1, particle p2)
+gravity::gravity(float g) : G(g) {}
+
+vec gravity::calculateGravity(particle &p1, particle &p2)
 {
     float distance = p1.position.dist(p2.position);
     vec p12 = p2.position - p1.position;
@@ -13,4 +15,19 @@ vec gravity::calculateForce(particle p1, particle p2)
     p12 = p12.unit() * (G * p1.mass * p2.mass) / (r2 * sqrt(r2));
 
     return p12;
+}
+
+void gravity::calculateForce(std::vector<particle> &particles)
+{
+    for (int i = 0; i < particles.size(); i++)
+    {
+        for (int j = i + 1; j < particles.size(); j++)
+        {
+            vec force = this->calculateGravity(
+                particles[i], particles[j]);
+
+            particles[i].accumulated_force = particles[i].accumulated_force + force;
+            particles[j].accumulated_force = particles[j].accumulated_force - force;
+        }
+    }
 }

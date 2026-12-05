@@ -1,29 +1,29 @@
 #pragma once
 #include "vec.h"
 #include "particle.h"
+#include <vector>
+using namespace std;
 
 class force
 {
 public:
-    virtual vec calculateForce(particle p1, particle p2) = 0;
-
-    // virtual void applyForce(particle p) = 0;
+    virtual void calculateForce(vector<particle> &particles) = 0;
 };
 
 class gravity : public force
 {
 public:
-    const float G = 100;
+    float G;
 
-    vec calculateForce(particle p1, particle p2) override;
+    gravity(float g);
 
-    //     void applyForce(particle p) override;
+    void calculateForce(vector<particle> &particles) override;
+
+    vec calculateGravity(particle &p1, particle &p2);
 };
 
 class electro : public force
 {
 public:
-    vec calculateForce(particle p1, particle p2) override;
-
-    // void applyForce(particle p) override;
+    void calculateForce(vector<particle> &particles) override;
 };

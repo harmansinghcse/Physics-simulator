@@ -36,12 +36,9 @@ int main()
         }
     }
 
-    for (int i = 0; i < engine.particles.size() - 1; i += 2)
-    {
-        auto r = make_unique<rope>(engine.particles[i], engine.particles[i + 1]);
+    auto grav = make_unique<gravity>(1000);
 
-        engine.addConstraint(std::move(r));
-    }
+    engine.addForce(std::move(grav));
 
     while (window.isOpen())
     {

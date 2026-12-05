@@ -27,18 +27,8 @@ void Engine::update()
             p.accumulated_force = vec(0, 0, 0);
         }
 
-        // Calculate gravitational forces
-        for (int i = 0; i < particles.size(); i++)
-        {
-            for (int j = i + 1; j < particles.size(); j++)
-            {
-                vec force = g.calculateForce(
-                    particles[i], particles[j]);
-
-                particles[i].accumulated_force = particles[i].accumulated_force + force;
-                particles[j].accumulated_force = particles[j].accumulated_force - force;
-            }
-        }
+        // apply_forces
+        this->applyforce();
 
         // Integrate
         for (particle &p : particles)
@@ -154,5 +144,18 @@ void Engine::applyConstraint()
     for (unique_ptr<constraint> &c : constraints)
     {
         c->calculate();
+    }
+}
+
+void Engine::addForce(unique_ptr<force> f)
+{
+    forces.push_back(std::move(f));
+}
+
+void Engine::applyforce()
+{
+    for (unique_ptr<force> &f : forces)
+    {
+        f->calculateForce(particles);
     }
 }
