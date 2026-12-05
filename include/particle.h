@@ -1,6 +1,5 @@
 #pragma once
 #include "vec.h"
-#define dt 0.001;
 
 class particle
 {
@@ -15,6 +14,6 @@ public:
     // constructors
     particle(float mass, float radius, vec position, vec velocity);
 
-    // particle update
-    vec update();
+    // move particles
+    void move(float t);
 };
