@@ -18,7 +18,7 @@ private:
         float top;
     } bounds;
 
-    vector<particle> particles;
+    vector<unique_ptr<particle>> particles;
 
     vector<unique_ptr<constraint>> constraints;
 
@@ -30,9 +30,9 @@ public:
 
     void update();
 
-    void add_particle(particle p);
+    particle &add_particle(particle p);
 
-    const vector<particle> &getParticles() const;
+    const vector<unique_ptr<particle>> &getParticles() const;
 
     void wall_collision(particle &p);
 

@@ -10,5 +10,7 @@ using namespace sf;
 class renderer
 {
 public:
-    void render_particle(sf::RenderWindow &window, const vector<particle> &particles);
+    void render_particle(
+        sf::RenderWindow &window,
+        const vector<unique_ptr<particle>> &particles);
 };

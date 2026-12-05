@@ -22,18 +22,19 @@ void Engine::update()
 
     for (int step = 0; step < substeps; step++)
     {
-        for (particle &p : particles)
+        // Reset forces
+        for (auto &p : particles)
         {
-            p.accumulated_force = vec(0, 0, 0);
+            p->accumulated_force = vec(0, 0, 0);
         }
 
-        // apply_forces
-        this->applyforce();
+        // Calculate forces
+        applyforce();
 
-        // Integrate
-        for (particle &p : particles)
+        // Integrate particles
+        for (auto &p : particles)
         {
-            p.move(sub_dt);
+            p->move(sub_dt);
         }
 
         // Particle collisions
@@ -41,29 +42,31 @@ void Engine::update()
         {
             for (int j = i + 1; j < particles.size(); j++)
             {
-                particle_collision(particles[i], particles[j]);
+                particle_collision(*particles[i], *particles[j]);
             }
         }
 
         // Wall collisions
-        for (particle &p : particles)
+        for (auto &p : particles)
         {
-            wall_collision(p);
+            wall_collision(*p);
         }
 
-        // contraint
-        this->applyConstraint();
+        // Solve constraints
+        applyConstraint();
     }
 }
 
-const vector<particle> &Engine::getParticles() const
+const vector<unique_ptr<particle>> &Engine::getParticles() const
 {
     return particles;
 }
 
-void Engine::add_particle(particle p)
+particle &Engine::add_particle(particle p)
 {
-    particles.push_back(p);
+    particles.push_back(make_unique<particle>(std::move(p)));
+
+    return *particles.back();
 }
 
 void Engine::wall_collision(particle &p)

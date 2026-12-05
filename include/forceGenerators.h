@@ -2,12 +2,13 @@
 #include "vec.h"
 #include "particle.h"
 #include <vector>
+#include <memory>
 using namespace std;
 
 class force
 {
 public:
-    virtual void calculateForce(vector<particle> &particles) = 0;
+    virtual void calculateForce(std::vector<unique_ptr<particle>> &particles) = 0;
 };
 
 class gravity : public force
@@ -17,7 +18,7 @@ public:
 
     gravity(float g);
 
-    void calculateForce(vector<particle> &particles) override;
+    void calculateForce(std::vector<unique_ptr<particle>> &particles) override;
 
     vec calculateGravity(particle &p1, particle &p2);
 };
@@ -25,5 +26,11 @@ public:
 class electro : public force
 {
 public:
-    void calculateForce(vector<particle> &particles) override;
+    void calculateForce(std::vector<unique_ptr<particle>> &particles) override;
+};
+
+class globalGravity : public force
+{
+public:
+    void calculateForce(std::vector<unique_ptr<particle>> &particles) override;
 };

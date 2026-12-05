@@ -17,17 +17,30 @@ vec gravity::calculateGravity(particle &p1, particle &p2)
     return p12;
 }
 
-void gravity::calculateForce(std::vector<particle> &particles)
+void gravity::calculateForce(std::vector<unique_ptr<particle>> &particles)
 {
+
+    if (particles.size() < 2)
+        return;
+
     for (int i = 0; i < particles.size(); i++)
     {
         for (int j = i + 1; j < particles.size(); j++)
         {
             vec force = this->calculateGravity(
-                particles[i], particles[j]);
+                *particles[i], *particles[j]);
 
-            particles[i].accumulated_force = particles[i].accumulated_force + force;
-            particles[j].accumulated_force = particles[j].accumulated_force - force;
+            particles[i]->accumulated_force = particles[i]->accumulated_force + force;
+            particles[j]->accumulated_force = particles[j]->accumulated_force - force;
         }
+    }
+}
+
+// global gravity
+void globalGravity::calculateForce(std::vector<unique_ptr<particle>> &particles)
+{
+    for (auto &p : particles)
+    {
+        p->accumulated_force.y = p->accumulated_force.y + p->mass * 1.5;
     }
 }
