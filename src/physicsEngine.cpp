@@ -3,6 +3,7 @@
 #include "particle.h"
 #include "forceGenerators.h"
 #include "physcisEngine.h"
+#include "constraint.h"
 using namespace std;
 #define dt 0.01
 
@@ -40,6 +41,10 @@ void Engine::update()
         }
 
         // Integrate
+        for (particle &p : particles)
+        {
+            p.move(sub_dt);
+        }
 
         // Particle collisions
         for (int i = 0; i < particles.size(); i++)
@@ -56,10 +61,8 @@ void Engine::update()
             wall_collision(p);
         }
 
-        for (particle &p : particles)
-        {
-            p.move(sub_dt);
-        }
+        // contraint
+        this->applyConstraint();
     }
 }
 
@@ -139,4 +142,17 @@ void Engine::particle_collision(particle &p1, particle &p2)
 
     p1.velocity = p1.velocity + impulse / p1.mass;
     p2.velocity = p2.velocity - impulse / p2.mass;
+}
+
+void Engine::addConstraint(unique_ptr<constraint> c)
+{
+    constraints.push_back(std::move(c));
+}
+
+void Engine::applyConstraint()
+{
+    for (unique_ptr<constraint> &c : constraints)
+    {
+        c->calculate();
+    }
 }

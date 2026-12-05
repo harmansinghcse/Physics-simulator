@@ -1,11 +1,11 @@
 #include <SFML/Graphics.hpp>
 #include "physcisEngine.h"
 #include "renderer.h"
-#include <cstdio>
+#include <iostream>
 #include <random>
 
 std::mt19937 rng(42);
-std::uniform_real_distribution<float> vdist(-3.0f, 3.0f);
+std::uniform_real_distribution<float> vdist(-7.0f, 7.0f);
 
 int main()
 {
@@ -27,13 +27,20 @@ int main()
     engine.setBounds(length, breadth);
     renderer renderer;
 
-    for (int i = -length / 2 + 100; i < length / 2; i += 200)
+    for (int i = -length / 2 + 100; i < length / 2; i += 500)
     {
-        for (int j = -breadth / 2 + 100; j < breadth / 2; j += 300)
+        for (int j = -breadth / 2 + 100; j < breadth / 2; j += 500)
         {
             engine.add_particle(
                 particle(100, 10, vec(i, j, 0), vec(vdist(rng), vdist(rng), 0)));
         }
+    }
+
+    for (int i = 0; i < engine.particles.size() - 1; i += 2)
+    {
+        auto r = make_unique<rope>(engine.particles[i], engine.particles[i + 1]);
+
+        engine.addConstraint(std::move(r));
     }
 
     while (window.isOpen())

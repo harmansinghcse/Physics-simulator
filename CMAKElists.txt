@@ -27,6 +27,8 @@ add_executable(${PROJECT_NAME}
     src/forceGenerators.cpp
     src/physicsEngine.cpp
     src/renderer.cpp
+    include/constraint.h
+    src/constraint.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

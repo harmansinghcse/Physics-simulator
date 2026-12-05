@@ -3,12 +3,14 @@
 #include <vector>
 #include "particle.h"
 #include "forceGenerators.h"
+#include <memory>
+#include "constraint.h"
 using namespace std;
 
 class Engine
 {
 
-private:
+public:
     struct WorldBounds
     {
         float left;
@@ -19,10 +21,12 @@ private:
 
     vector<particle> particles;
 
-public:
     gravity g;
 
-    void setBounds(float x, float y);
+    vector<unique_ptr<constraint>> constraints;
+
+    void
+    setBounds(float x, float y);
 
     void update();
 
@@ -33,4 +37,8 @@ public:
     void wall_collision(particle &p);
 
     void particle_collision(particle &p1, particle &p2);
+
+    void addConstraint(unique_ptr<constraint> c);
+
+    void applyConstraint();
 };
