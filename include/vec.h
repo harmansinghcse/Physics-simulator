@@ -32,4 +32,7 @@ public:
 
     // unit vector
     vec unit();
+
+    // dot product
+    float dot(vec other);
 };

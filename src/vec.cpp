@@ -17,7 +17,7 @@ vec vec::operator-(vec other)
 
 vec vec::operator*(float m)
 {
-    return vec(x * m, y * m, z + m);
+    return vec(x * m, y * m, z * m);
 }
 
 vec vec::operator/(float m)
@@ -39,4 +39,9 @@ float vec::dist(vec other)
 vec vec::unit()
 {
     return *this / (this->dist());
+}
+
+float vec::dot(vec other)
+{
+    return x * other.x + y * other.y + z * other.z;
 }

@@ -13,7 +13,7 @@ public:
 class gravity : public force
 {
 public:
-    const float G = 10;
+    const float G = 100;
 
     vec calculateForce(particle p1, particle p2) override;
 
