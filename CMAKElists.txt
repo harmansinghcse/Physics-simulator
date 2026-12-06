@@ -29,8 +29,7 @@ add_executable(${PROJECT_NAME}
     src/renderer.cpp
     include/constraint.h
     src/constraint.cpp
-    include/anchor.h
-    src/anchor.cpp
+    
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE

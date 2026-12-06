@@ -34,6 +34,8 @@ public:
 
     const vector<unique_ptr<particle>> &getParticles() const;
 
+    const vector<unique_ptr<constraint>> &getConstraint() const;
+
     void wall_collision(particle &p);
 
     void particle_collision(particle &p1, particle &p2);
@@ -45,4 +47,6 @@ public:
     void applyforce();
 
     void addForce(unique_ptr<force> f);
+
+    void debugPositions(const char *stage);
 };

@@ -1,18 +1,12 @@
-
 #include "constraint.h"
-#include <iostream>
-#include <cmath>
+#include <SFML/Graphics.hpp>
 using namespace std;
+
+// rope implimentation
 
 rope::rope(particle &p1, particle &p2)
     : length(p1.position.dist(p2.position)), p1(&p1), p2(&p2)
 {
-}
-
-rope::rope(particle &p1, anchor &anch)
-    : length(p1.position.dist(anch.position)), p1(&p1), anch(anch)
-{
-    p2 = nullptr;
 }
 
 rope::rope(particle &p1, particle &p2, float length)
@@ -22,84 +16,138 @@ rope::rope(particle &p1, particle &p2, float length)
 
 void rope::calculate()
 {
-    vec n;
-
-    if (p2 != nullptr)
-        n = p2->position - p1->position;
-    else
-        n = anch.position - p1->position;
-
+    vec n = p2->position - p1->position;
     float separation = n.dist();
 
-    if (separation == 0)
+    if (separation < 1e-6f)
         return;
 
-    // Normalize direction
     n = n / separation;
 
-    // Position correction
+    float invMass1 = p1->invmass;
+    float invMass2 = p2->invmass;
+    float totalInvMass = invMass1 + invMass2;
+
+    if (totalInvMass == 0)
+        return;
+
+    // Position correction: rope cannot stretch
     if (separation > length)
     {
         float error = separation - length;
 
-        if (p2 != nullptr)
-        {
-            float invMass1 = 1.0f / p1->mass;
-            float invMass2 = 1.0f / p2->mass;
+        p1->position = p1->position +
+                       n * error * (invMass1 / totalInvMass);
 
-            float totalInvMass = invMass1 + invMass2;
-
-            p1->position = p1->position +
-                           n * error * (invMass1 / totalInvMass);
-
-            p2->position = p2->position -
-                           n * error * (invMass2 / totalInvMass);
-        }
-        else
-        {
-            p1->position = p1->position + n * error;
-        }
+        p2->position = p2->position -
+                       n * error * (invMass2 / totalInvMass);
     }
 
     // Velocity correction
-    // Only when the rope is taut (or nearly taut)
-    if (separation < length - 0.0001f)
+    vec relativeVelocity = p2->velocity - p1->velocity;
+    float radialVelocity = relativeVelocity.dot(n);
+
+    if (radialVelocity > 0)
+    {
+        p1->velocity = p1->velocity +
+                       n * radialVelocity * (invMass1 / totalInvMass);
+
+        p2->velocity = p2->velocity -
+                       n * radialVelocity * (invMass2 / totalInvMass);
+    }
+}
+
+void rope::drawConstraint(sf::RenderWindow &window)
+{
+    std::array line = {
+        sf::Vertex{sf::Vector2f(p1->position.x, p1->position.y), sf::Color::Red},
+        sf::Vertex{sf::Vector2f(p2->position.x, p2->position.y), sf::Color::Red}};
+
+    window.draw(line.data(), line.size(), sf::PrimitiveType::Lines);
+}
+
+// wedge implimentations
+wedge::wedge(particle &p1, particle &p2)
+    : length(p1.position.dist(p2.position)), p1(&p1), p2(&p2)
+{
+}
+
+wedge::wedge(particle &p1, particle &p2, float length)
+    : length(length), p1(&p1), p2(&p2)
+{
+}
+
+void wedge::calculate()
+{
+    vec n = p2->position - p1->position;
+    float separation = n.dist();
+
+    if (separation < 1e-6f)
         return;
 
-    if (p2 != nullptr)
-    {
-        vec relativeVelocity = p2->velocity - p1->velocity;
+    n = n / separation;
 
-        float radialVelocity = relativeVelocity.dot(n);
+    float invMass1 = p1->invmass;
+    float invMass2 = p2->invmass;
+    float totalInvMass = invMass1 + invMass2;
 
-        // Remove separating velocity
-        if (radialVelocity > 0)
-        {
-            float invMass1 = 1.0f / p1->mass;
-            float invMass2 = 1.0f / p2->mass;
+    if (totalInvMass == 0)
+        return;
 
-            float totalInvMass = invMass1 + invMass2;
+    // Position correction: rope cannot stretch
+    float error = separation - length;
 
-            p1->velocity = p1->velocity +
-                           n * radialVelocity * (invMass1 / totalInvMass);
+    p1->position = p1->position +
+                   n * error * (invMass1 / totalInvMass);
 
-            p2->velocity = p2->velocity -
-                           n * radialVelocity * (invMass2 / totalInvMass);
-        }
-    }
-    else
-    {
-        // n points from particle towards anchor
-        // Therefore -n points outwards
+    p2->position = p2->position -
+                   n * error * (invMass2 / totalInvMass);
 
-        vec outward = n * -1.0f;
+    // Velocity correction
 
-        float radialVelocity = p1->velocity.dot(outward);
+    vec relativeVelocity = p2->velocity - p1->velocity;
+    float radialVelocity = relativeVelocity.dot(n);
 
-        if (radialVelocity > 0)
-        {
-            p1->velocity = p1->velocity -
-                           outward * radialVelocity;
-        }
-    }
+    p1->velocity = p1->velocity +
+                   n * radialVelocity * (invMass1 / totalInvMass);
+
+    p2->velocity = p2->velocity -
+                   n * radialVelocity * (invMass2 / totalInvMass);
+}
+
+void wedge::drawConstraint(sf::RenderWindow &window)
+{
+    sf::Vector2f a(p1->position.x, p1->position.y);
+    sf::Vector2f b(p2->position.x, p2->position.y);
+
+    sf::Vector2f delta = b - a;
+
+    float distance = std::sqrt(delta.x * delta.x + delta.y * delta.y);
+
+    if (distance < 0.001f)
+        return;
+
+    float angle = std::atan2(delta.y, delta.x) * 180.0f / 3.14159265f;
+
+    // Main rod
+    sf::RectangleShape rod(sf::Vector2f(distance, 6.0f));
+    rod.setOrigin(sf::Vector2f(0, 3.0f));
+    rod.setPosition(a);
+    rod.setRotation(sf::degrees(angle));
+    rod.setFillColor(sf::Color(180, 190, 210));
+
+    // Joint circles
+    sf::CircleShape joint1(5.0f);
+    joint1.setOrigin(sf::Vector2f(5, 5));
+    joint1.setPosition(a);
+    joint1.setFillColor(sf::Color(240, 180, 60));
+
+    sf::CircleShape joint2(5.0f);
+    joint2.setOrigin(sf::Vector2f(5, 5));
+    joint2.setPosition(b);
+    joint2.setFillColor(sf::Color(240, 180, 60));
+
+    window.draw(rod);
+    window.draw(joint1);
+    window.draw(joint2);
 }

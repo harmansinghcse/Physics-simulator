@@ -38,7 +38,12 @@ float vec::dist(vec other)
 
 vec vec::unit()
 {
-    return *this / (this->dist());
+    float magnitude = dist();
+
+    if (magnitude < 1e-6f)
+        return vec(0, 0, 0);
+
+    return *this / magnitude;
 }
 
 float vec::dot(vec other)

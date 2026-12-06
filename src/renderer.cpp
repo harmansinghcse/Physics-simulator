@@ -15,3 +15,13 @@ void renderer::render_particle(
         window.draw(circle);
     }
 }
+
+void renderer::render_constraint(
+    sf::RenderWindow &window,
+    const vector<unique_ptr<constraint>> &constraints)
+{
+    for (const auto &c : constraints)
+    {
+        c->drawConstraint(window);
+    }
+}

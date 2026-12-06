@@ -62,6 +62,11 @@ const vector<unique_ptr<particle>> &Engine::getParticles() const
     return particles;
 }
 
+const vector<unique_ptr<constraint>> &Engine::getConstraint() const
+{
+    return constraints;
+}
+
 particle &Engine::add_particle(particle p)
 {
     particles.push_back(make_unique<particle>(std::move(p)));
@@ -95,46 +100,48 @@ void Engine::wall_collision(particle &p)
 
 void Engine::particle_collision(particle &p1, particle &p2)
 {
-    // 1. Collision detection
     float rad_sum = p1.radius + p2.radius;
 
     vec n = p1.position - p2.position;
     float distance = n.dist();
 
-    if (distance >= rad_sum || distance == 0.0f)
+    if (distance >= rad_sum || distance < 0.0001f)
         return;
 
-    // 2. Collision normal
     n = n / distance;
 
-    // 3. Positional correction
+    // Inverse-mass weighted positional correction
+    float invMassSum = p1.invmass + p2.invmass;
+
+    if (invMassSum == 0.0f)
+        return;
+
     float penetration = rad_sum - distance;
-    float total_mass = p1.mass + p2.mass;
 
-    p1.position = p1.position + n * (penetration * p2.mass / total_mass);
-    p2.position = p2.position - n * (penetration * p1.mass / total_mass);
+    p1.position = p1.position +
+                  n * (penetration * p1.invmass / invMassSum);
 
-    // 4. Relative velocity
+    p2.position = p2.position -
+                  n * (penetration * p2.invmass / invMassSum);
+
+    // Relative velocity
     vec relative_velocity = p1.velocity - p2.velocity;
 
     float velocity_normal = relative_velocity.dot(n);
 
-    // Already separating
     if (velocity_normal > 0.0f)
         return;
 
-    // 5. Calculate impulse
+    // Impulse
     float restitution = 1.0f;
 
     float j = -(1.0f + restitution) * velocity_normal;
+    j /= invMassSum;
 
-    j /= (1.0f / p1.mass + 1.0f / p2.mass);
-
-    // 6. Update velocities
     vec impulse = n * j;
 
-    p1.velocity = p1.velocity + impulse / p1.mass;
-    p2.velocity = p2.velocity - impulse / p2.mass;
+    p1.velocity = p1.velocity + impulse * p1.invmass;
+    p2.velocity = p2.velocity - impulse * p2.invmass;
 }
 
 void Engine::addConstraint(unique_ptr<constraint> c)

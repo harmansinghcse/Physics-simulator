@@ -1,8 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
-#include <iostream>
 #include <vector>
 #include "particle.h"
+#include "constraint.h"
 
 using namespace std;
 using namespace sf;
@@ -13,4 +13,8 @@ public:
     void render_particle(
         sf::RenderWindow &window,
         const vector<unique_ptr<particle>> &particles);
+
+    void render_constraint(
+        sf::RenderWindow &window,
+        const vector<unique_ptr<constraint>> &constraints);
 };
