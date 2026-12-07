@@ -47,13 +47,19 @@ void rope::calculate()
     vec relativeVelocity = p2->velocity - p1->velocity;
     float radialVelocity = relativeVelocity.dot(n);
 
-    if (radialVelocity > 0)
+    if (separation >= length - 0.0001f)
     {
-        p1->velocity = p1->velocity +
-                       n * radialVelocity * (invMass1 / totalInvMass);
+        vec relativeVelocity = p2->velocity - p1->velocity;
+        float radialVelocity = relativeVelocity.dot(n);
 
-        p2->velocity = p2->velocity -
-                       n * radialVelocity * (invMass2 / totalInvMass);
+        if (radialVelocity > 0)
+        {
+            p1->velocity = p1->velocity +
+                           n * radialVelocity * (invMass1 / totalInvMass);
+
+            p2->velocity = p2->velocity -
+                           n * radialVelocity * (invMass2 / totalInvMass);
+        }
     }
 }
 
@@ -136,18 +142,5 @@ void wedge::drawConstraint(sf::RenderWindow &window)
     rod.setRotation(sf::degrees(angle));
     rod.setFillColor(sf::Color(180, 190, 210));
 
-    // Joint circles
-    sf::CircleShape joint1(5.0f);
-    joint1.setOrigin(sf::Vector2f(5, 5));
-    joint1.setPosition(a);
-    joint1.setFillColor(sf::Color(240, 180, 60));
-
-    sf::CircleShape joint2(5.0f);
-    joint2.setOrigin(sf::Vector2f(5, 5));
-    joint2.setPosition(b);
-    joint2.setFillColor(sf::Color(240, 180, 60));
-
     window.draw(rod);
-    window.draw(joint1);
-    window.draw(joint2);
 }

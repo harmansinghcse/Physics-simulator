@@ -3,7 +3,6 @@
 #include "renderer.h"
 #include <iostream>
 #include <random>
-#include <deque>
 
 std::mt19937 rng(42);
 std::uniform_real_distribution<float> vdist(-7.0f, 7.0f);
@@ -26,6 +25,7 @@ int main()
 
     Engine engine;
     engine.setBounds(length, breadth);
+
     renderer renderer;
 
     for (int i = -length / 2 + 100; i < length / 2; i += 500)
@@ -41,6 +41,8 @@ int main()
     particle &p2 = engine.add_particle(particle(100, 10, vec(200, 200, 0), vec(-10, 0, 0)));
     particle &anch = engine.add_particle(particle(10, vec(0, 0, 0)));
 
+    trail_renderer trail1(1000, 10, &p1);
+
     auto grav = make_unique<gravity>(10);
 
     auto globGrav = make_unique<globalGravity>();
@@ -51,15 +53,11 @@ int main()
 
     auto con2 = make_unique<wedge>(p2, p1);
     auto con1 = make_unique<rope>(anch, p1);
-    auto con3 = make_unique<rope>(anch, p2);
+    // auto con3 = make_unique<rope>(anch, p2);
 
     engine.addConstraint(std::move(con2));
     engine.addConstraint(std::move(con1));
-    engine.addConstraint(std::move(con3));
-
-    deque<sf::Vector2f> trailPoints;
-    int max_points = 2500;
-    int frame_count = 0;
+    // engine.addConstraint(std::move(con3));
 
     while (window.isOpen())
     {
@@ -86,6 +84,8 @@ int main()
         // Physics update
         engine.update();
 
+        trail1.update();
+
         // Rendering
         window.clear(sf::Color::Black);
 
@@ -97,33 +97,7 @@ int main()
 
         renderer.render_constraint(window, constraints);
 
-        if (frame_count % 10 == 0)
-        {
-            trailPoints.push_front({p2.position.x, p2.position.y});
-
-            if (trailPoints.size() > max_points)
-            {
-                trailPoints.pop_back(); // Remove the oldest point
-            }
-        }
-
-        frame_count++;
-
-        sf::VertexArray trail(sf::PrimitiveType::LineStrip);
-
-        for (size_t i = 0; i < trailPoints.size(); i++)
-        {
-            float ratio = 1.0f -
-                          static_cast<float>(i) / (trailPoints.size() - 1);
-
-            std::uint8_t alpha = static_cast<std::uint8_t>(255 * ratio);
-
-            trail.append(sf::Vertex{
-                trailPoints[i],
-                sf::Color(0, 255, 255, alpha)});
-        }
-
-        window.draw(trail);
+        trail1.render_trail(window);
 
         window.display();
     }
