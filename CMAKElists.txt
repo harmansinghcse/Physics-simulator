@@ -29,6 +29,8 @@ add_executable(${PROJECT_NAME}
     src/renderer.cpp
     include/constraint.h
     src/constraint.cpp
+    include/performanceMoniter.h
+    src/performanceMoniter.cpp
     
 )
 
