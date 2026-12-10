@@ -81,6 +81,10 @@ The project includes a performance monitoring system that records:
 
 Performance data is exported to CSV files for further analysis.
 
+## Preview
+
+![Physics Simulator](assets/hero.png)
+
 ## Optimization Roadmap
 
 The project will explore different approaches to improving simulation performance.
