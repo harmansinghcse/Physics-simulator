@@ -38,6 +38,7 @@ void Engine::update()
         }
 
         // Particle collisions
+        collision_Count = 0;
         for (int i = 0; i < particles.size(); i++)
         {
             for (int j = i + 1; j < particles.size(); j++)
@@ -100,6 +101,9 @@ void Engine::wall_collision(particle &p)
 
 void Engine::particle_collision(particle &p1, particle &p2)
 {
+
+    collision_Count++;
+
     float rad_sum = p1.radius + p2.radius;
 
     vec n = p1.position - p2.position;
@@ -168,4 +172,14 @@ void Engine::applyforce()
     {
         f->calculateForce(particles);
     }
+}
+
+int Engine::getParticleCount()
+{
+    return this->particles.size();
+}
+
+unsigned long long Engine::getCollisionCount()
+{
+    return this->collision_Count;
 }

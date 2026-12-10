@@ -24,6 +24,8 @@ private:
 
     vector<unique_ptr<force>> forces;
 
+    unsigned long long collision_Count = 0;
+
 public:
     void
     setBounds(float x, float y);
@@ -49,4 +51,8 @@ public:
     void addForce(unique_ptr<force> f);
 
     void debugPositions(const char *stage);
+
+    int getParticleCount();
+
+    unsigned long long getCollisionCount();
 };

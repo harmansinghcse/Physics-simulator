@@ -84,3 +84,41 @@ void trail_renderer::render_trail(sf::RenderWindow &window)
 
     window.draw(trail);
 }
+
+void renderer::setPerformanceMonitor(PerformanceMonitor &monitor)
+{
+    this->monitor = &monitor;
+}
+
+void renderer::renderPerformanceStats(sf::RenderWindow &window, const sf::View &view)
+{
+    if (!monitor)
+        return;
+
+    sf::Font font;
+    if (!font.openFromFile("C:/Windows/Fonts/consola.ttf"))
+        return;
+
+    sf::Text text(font);
+    text.setCharacterSize(16);
+    text.setFillColor(sf::Color::White);
+
+    std::string stats =
+        "Particles: " + std::to_string(monitor->getParticleCount()) +
+        "\nFPS: " + std::to_string((int)monitor->getFPS()) +
+        "\nAverage FPS: " + std::to_string((int)monitor->getAverageFPS()) +
+        "\n1% Low FPS: " + std::to_string((int)monitor->getOnePercentLowFPS()) +
+        "\nFrame Time: " + std::to_string(monitor->getFrameTime()) + " ms" +
+        "\nPhysics: " + std::to_string(monitor->getPhysicsTime()) + " ms" +
+        "\nCollision: " + std::to_string(monitor->getCollisionTime()) + " ms" +
+        "\nConstraints: " + std::to_string(monitor->getConstraintTime()) + " ms" +
+        "\nRendering: " + std::to_string(monitor->getRenderingTime()) + " ms" +
+        "\nCollision Checks: " + std::to_string(monitor->getCollisionChecks());
+
+    float x = view.getCenter().x - view.getSize().x / 2.f;
+    float y = view.getCenter().y - view.getSize().y / 2.f;
+
+    text.setString(stats);
+    text.setPosition({x + 20.f, y + 20.f});
+    window.draw(text);
+}

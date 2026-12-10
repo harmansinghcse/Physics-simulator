@@ -3,6 +3,7 @@
 #include <vector>
 #include "particle.h"
 #include "constraint.h"
+#include "performanceMoniter.h"
 #include "deque"
 
 using namespace std;
@@ -10,7 +11,15 @@ using namespace sf;
 
 class renderer
 {
+
+private:
+    PerformanceMonitor *monitor = nullptr;
+
 public:
+    void setPerformanceMonitor(PerformanceMonitor &monitor);
+
+    void renderPerformanceStats(sf::RenderWindow &window, const sf::View &view);
+
     void render_particle(
         sf::RenderWindow &window,
         const vector<unique_ptr<particle>> &particles);
