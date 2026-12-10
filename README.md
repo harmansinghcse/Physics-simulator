@@ -1,110 +1,111 @@
-# Physics-simulator
+# Physics Simulator
 
-A simple 2D particle physics simulator written in C++ and rendered with SFML. Particles interact through Newtonian gravity and elastic collisions inside a bounded window.
+A 2D particle physics simulator written in C++ and rendered using SFML 3. Particles interact through Newtonian gravity and elastic collisions inside a bounded simulation space.
 
-## Features
+The primary goal of this project is to **investigate, implement, and benchmark different algorithms and optimization techniques** for particle simulation, collision detection, and rendering.
 
-- Circle-circle collision detection with impulse-based resolution
-- Mass-weighted positional correction to separate overlapping particles
-- Elastic wall collisions, with bounds that follow the window size
-- Pairwise gravitational force between particles
-- Substepped integration (8 substeps per frame) for better stability
-- Real-time rendering with SFML
+The project will document the performance improvements and limitations of each approach as particle counts increase.
 
 ## Project Structure
 
-```
+```text
 .
-├── main.cpp             # Window setup, scene creation, main loop
-├── physcisEngine.h/.cpp # Engine: update loop, collisions, bounds
-├── particle.h/.cpp      # Particle: mass, radius, position, velocity, move()
-├── forceGenerators.h    # Force calculation (gravity)
-├── vec.h/.cpp           # Small 3D vector class (+, -, *, /, dot, dist)
-└── renderer.h/.cpp      # Draws particles as SFML circles
+├── src/
+│   ├── main.cpp
+│   ├── physicsEngine.h/.cpp
+│   ├── particle.h/.cpp
+│   ├── forceGenerators.h/.cpp
+│   ├── vec.h/.cpp
+│   ├── renderer.h/.cpp
+│   └── performanceMonitor.h/.cpp
+├── assets/
+├── CMakeLists.txt
+└── README.md
 ```
 
-| Component         | Responsibility                                          |
-| ----------------- | ------------------------------------------------------- |
-| `vec`             | Vector math used by everything else                     |
-| `particle`        | Holds state and integrates motion with `move(dt)`       |
-| `forceGenerators` | Computes the force between two particles                |
-| `Engine`          | Owns the particles, applies forces, resolves collisions |
-| `renderer`        | Converts particle state into drawn circles              |
-| `main`            | Creates the window, adds particles, runs the loop       |
+| Component            | Responsibility                                       |
+| -------------------- | ---------------------------------------------------- |
+| `vec`                | Vector mathematics                                   |
+| `particle`           | Particle state, mass, radius, position and velocity  |
+| `forceGenerators`    | Calculates gravitational forces                      |
+| `Engine`             | Manages particles, simulation updates and collisions |
+| `renderer`           | Renders particles and constraints using SFML         |
+| `PerformanceMonitor` | Tracks performance metrics and exports CSV data      |
+| `main`               | Window setup, scene creation and main loop           |
 
 ## How It Works
 
-Each frame, `Engine::update()` runs 8 substeps. Each substep does the following:
+Each frame, `Engine::update()` executes 8 simulation substeps.
 
-1. Reset the accumulated force on every particle
-2. Add the gravitational force for every particle pair
-3. Resolve particle-particle collisions
-4. Resolve wall collisions
-5. Integrate positions and velocities with `particle::move(sub_dt)`
+Each substep performs:
 
-### Collision Resolution
+1. Reset accumulated forces on all particles.
+2. Calculate gravitational forces between particle pairs.
+3. Detect and resolve particle-particle collisions.
+4. Detect and resolve wall collisions.
+5. Integrate particle positions and velocities using `particle::move(sub_dt)`.
 
-For two overlapping particles:
+## Collision Detection
 
-1. Compute the collision normal `n` from the centers
-2. Push the particles apart in proportion to their masses
-3. If they are approaching, apply an impulse along `n`:
+The initial implementation uses **brute-force collision detection**.
 
-```
-j = -(1 + e) * (v_rel · n) / (1/m1 + 1/m2)
-```
+Every unique particle pair is checked for potential overlap.
 
-where `e` is the restitution coefficient (1.0 means a perfectly elastic collision).
+For `N` particles, the number of pair checks per substep is:
 
-### Gravity
+\[
+\frac{N(N-1)}{2}
+\]
 
-```
-F = G * m1 * m2 / r²
-```
+This results in quadratic time complexity:
 
-directed along the line between the two particles.
+\[
+O(N^2)
+\]
+
+This implementation serves as the baseline against which future collision detection algorithms will be benchmarked.
+
+## Performance Monitoring
+
+The project includes a performance monitoring system that records:
+
+- Particle count
+- Current FPS and average FPS
+- 1% low FPS
+- Frame time and peak frame time
+- Physics update time
+- Collision detection time
+- Constraint solving time
+- Rendering time
+- Collision check count
+
+Performance data is exported to CSV files for further analysis.
+
+## Optimization Roadmap
+
+The project will explore different approaches to improving simulation performance.
+
+Planned investigations include:
+
+- [ ] Establish brute-force baseline benchmarks.
+- [ ] Optimize collision detection using spatial partitioning.
+- [ ] Explore spatial hashing and uniform grids.
+- [ ] Investigate multithreading and parallel computing.
+- [ ] Explore GPU acceleration using CUDA.
+- [ ] Compare performance across different particle counts and algorithms.
+
+Each optimization approach will be documented and benchmarked independently.
 
 ## Requirements
 
 - C++17 or newer
-- [SFML 3](https://www.sfml-dev.org/) (the code uses the SFML 3 event API)
+- [SFML 3](https://www.sfml-dev.org/)
+- CMake
+- A compatible C++ compiler
 
-## Build and Run
+## Building
 
 ```bash
-g++ -std=c++17 main.cpp particle.cpp vec.cpp physcisEngine.cpp renderer.cpp \
-    -o simulator -lsfml-graphics -lsfml-window -lsfml-system
-./simulator
+cmake -S . -B build
+cmake --build build
 ```
-
-Adjust the file names and library paths to match your setup.
-
-## Configuration
-
-Scene setup is in `main.cpp`. Particles are created with:
-
-```cpp
-particle(mass, radius, position, velocity);
-```
-
-Example, a star with one orbiting planet:
-
-```cpp
-engine.add_particle(particle(1000000, 25, vec(0, 0, 0), vec(0, 0, 0)));
-engine.add_particle(particle(100, 8, vec(150, 0, 0), vec(0, 81.65f, 0)));
-```
-
-Tunable values:
-
-| Value         | Location                       | Meaning                     |
-| ------------- | ------------------------------ | --------------------------- |
-| `dt`          | `physcisEngine.cpp`            | Simulation time per frame   |
-| `substeps`    | `Engine::update()`             | Physics substeps per frame  |
-| `restitution` | `Engine::particle_collision()` | Bounciness (1.0 is elastic) |
-| `G`           | `forceGenerators.h`            | Gravitational constant      |
-
-## Known Limitations
-
-- Collision detection is O(n²), which is fine for small particle counts
-- Only circle shapes are supported
-- Explicit pair loops with no broadphase or continuous collision detection
