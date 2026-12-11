@@ -4,6 +4,7 @@
 #include "forceGenerators.h"
 #include "physcisEngine.h"
 #include "constraint.h"
+#include <algorithm>
 using namespace std;
 #define dt 0.01
 
@@ -37,12 +38,23 @@ void Engine::update()
             p->move(sub_dt);
         }
 
-        // Particle collisions
         collision_Count = 0;
+        // sort the particles based on x coordinate
+        sort(particles.begin(), particles.end(),
+             [](const unique_ptr<particle> &a, const unique_ptr<particle> &b)
+             {
+                 return a->position.x < b->position.x;
+             });
+
         for (int i = 0; i < particles.size(); i++)
         {
             for (int j = i + 1; j < particles.size(); j++)
             {
+                float dx = particles[j]->position.x - particles[i]->position.x;
+
+                if (dx >= particles[i]->radius + particles[j]->radius)
+                    break;
+
                 particle_collision(*particles[i], *particles[j]);
             }
         }

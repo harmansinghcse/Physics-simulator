@@ -33,12 +33,12 @@ int main()
     renderer renderer;
     renderer.setPerformanceMonitor(monitor);
 
-    const int particleCount = 100;
+    const int particleCount = 2000;
 
     for (int i = 0; i < particleCount; i++)
     {
         engine.add_particle(
-            particle(100, 10, vec(vdist2(rng), vdist2(rng), 0), vec(vdist(rng), vdist(rng), 0)));
+            particle(100, 3, vec(vdist2(rng), vdist2(rng), 0), vec(vdist(rng), vdist(rng), 0)));
     }
 
     auto globGrav = make_unique<globalGravity>();
